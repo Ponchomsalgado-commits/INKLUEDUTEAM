@@ -108,4 +108,78 @@ export class ClassroomsService {
       orderBy: { joinedAt: 'asc' },
     });
   }
+
+  /**
+   * Progreso agregado del salón para el profesor dueño: por cada estudiante y asignación,
+   * el estado (pendiente / completado / atrasado) y el último resultado. Para otro profesor es 404.
+   */
+  async getProgress(teacherId: string, classroomId: string) {
+    const classroom = await this.prisma.classroom.findFirst({
+      where: { id: classroomId, teacherId },
+    });
+    if (!classroom) {
+      throw new NotFoundException('El salón no existe.');
+    }
+
+    const [members, assignments] = await Promise.all([
+      this.prisma.classroomMember.findMany({
+        where: { classroomId },
+        include: { student: { select: { id: true, email: true } } },
+        orderBy: { joinedAt: 'asc' },
+      }),
+      this.prisma.assignment.findMany({
+        where: { classroomId },
+        include: { activity: { select: { title: true } } },
+        orderBy: { dueDate: 'asc' },
+      }),
+    ]);
+
+    const attempts =
+      members.length && assignments.length
+        ? await this.prisma.progress.findMany({
+            where: {
+              studentId: { in: members.map((m) => m.studentId) },
+              activityId: { in: assignments.map((a) => a.activityId) },
+            },
+            orderBy: { submittedAt: 'desc' },
+          })
+        : [];
+
+    // Último intento por estudiante y actividad (viene ordenado del más reciente al más antiguo)
+    const ultimo = new Map<string, (typeof attempts)[number]>();
+    for (const intento of attempts) {
+      const clave = `${intento.studentId}:${intento.activityId}`;
+      if (!ultimo.has(clave)) ultimo.set(clave, intento);
+    }
+
+    const ahora = Date.now();
+    return {
+      classroomId,
+      assignments: assignments.map((a) => ({
+        id: a.id,
+        activityId: a.activityId,
+        title: a.activity.title,
+        dueDate: a.dueDate,
+      })),
+      students: members.map((m) => ({
+        studentId: m.student.id,
+        email: m.student.email,
+        assignments: assignments.map((a) => {
+          const intento = ultimo.get(`${m.studentId}:${a.activityId}`);
+          const estado = intento
+            ? 'completado'
+            : a.dueDate.getTime() < ahora
+              ? 'atrasado'
+              : 'pendiente';
+          return {
+            assignmentId: a.id,
+            estado,
+            score: intento?.score ?? null,
+            total: intento?.totalPreguntas ?? null,
+            submittedAt: intento?.submittedAt ?? null,
+          };
+        }),
+      })),
+    };
+  }
 }

@@ -40,4 +40,11 @@ export class ClassroomsController {
   members(@CurrentUser() user: JwtPayload, @Param('id', ParseUUIDPipe) id: string) {
     return this.classroomsService.listMembers(user.sub, id);
   }
+
+  /** GET /api/v1/classrooms/:id/progress — profesor dueño: avance de todos sus estudiantes. */
+  @Get(':id/progress')
+  @Roles(Role.PROFESOR)
+  progress(@CurrentUser() user: JwtPayload, @Param('id', ParseUUIDPipe) id: string) {
+    return this.classroomsService.getProgress(user.sub, id);
+  }
 }
