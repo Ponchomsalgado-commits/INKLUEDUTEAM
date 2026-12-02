@@ -21,7 +21,7 @@ model User {
 
   classroomsTaught     Classroom[]       @relation("TeacherClassrooms")
   classroomMemberships ClassroomMember[] @relation("StudentMemberships")
-  activities           TeacherActivity[]  @relation("TeacherActivities")
+  activities           TeacherActivity[] @relation("TeacherActivities")
   progress             Progress[]
 
   @@map("users")
@@ -33,14 +33,15 @@ enum ClassroomType {
 }
 
 model Classroom {
-  id        String            @id @default(uuid())
-  teacherId String            @map("teacher_id")
-  teacher   User              @relation("TeacherClassrooms", fields: [teacherId], references: [id])
-  name      String
-  joinCode  String            @unique @map("join_code")
-  type      ClassroomType
-  createdAt DateTime          @default(now()) @map("created_at")
-  members   ClassroomMember[]
+  id          String            @id @default(uuid())
+  teacherId   String            @map("teacher_id")
+  teacher     User              @relation("TeacherClassrooms", fields: [teacherId], references: [id])
+  name        String
+  joinCode    String            @unique @map("join_code")
+  type        ClassroomType
+  createdAt   DateTime          @default(now()) @map("created_at")
+  members     ClassroomMember[]
+  assignments Assignment[]
 
   @@map("classrooms")
 }
@@ -86,7 +87,8 @@ model TeacherActivity {
   createdAt      DateTime     @default(now()) @map("created_at")
   updatedAt      DateTime     @updatedAt @map("updated_at")
 
-  progress Progress[]
+  progress    Progress[]
+  assignments Assignment[]
 
   @@index([teacherId])
   @@map("teacher_activities")
@@ -121,4 +123,21 @@ model ProgressAnswer {
 
   @@index([progressId])
   @@map("progress_answers")
+}
+
+/**
+ * Publicación de una actividad hacia un salón o tutoría, con fecha límite (Sprint 6, doc. Sprint 5).
+ */
+model Assignment {
+  id          String          @id @default(uuid())
+  activityId  String          @map("activity_id")
+  activity    TeacherActivity @relation(fields: [activityId], references: [id])
+  classroomId String          @map("classroom_id")
+  classroom   Classroom       @relation(fields: [classroomId], references: [id])
+  dueDate     DateTime        @map("due_date")
+  createdAt   DateTime        @default(now()) @map("created_at")
+
+  @@unique([activityId, classroomId])
+  @@index([classroomId])
+  @@map("assignments")
 }
