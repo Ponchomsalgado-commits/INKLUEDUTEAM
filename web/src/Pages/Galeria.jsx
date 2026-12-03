@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { obtenerActividad, obtenerMisActividades } from '../services/activityService';
 import { listarMaterial } from '../services/mediaService';
 import SubirMaterial from '../components/SubirMaterial';
+import AsignarActividad from '../components/AsignarActividad';
 import { ICONOS_SKIN } from '../components/shared/iconosSkin';
 import { ICONOS_MATERIAL, extensionDe, tipoDeMaterial } from '../components/shared/materialUtils';
 import '../styles/galeria.css';
@@ -31,8 +32,12 @@ export default function Galeria() {
   const [tipoActivo, setTipoActivo] = useState('todos');
   const [vista, setVista] = useState(null);
   const [subidas, setSubidas] = useState([]);
+  // Actividad con las opciones "Editar" / "Asignar" sobrepuestas, y la que se está asignando
+  const [seleccionada, setSeleccionada] = useState(null);
+  const [asignando, setAsignando] = useState(null);
   const ventana = useRef(null);
   const ventanaSubir = useRef(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     let vigente = true;
@@ -162,16 +167,58 @@ export default function Galeria() {
       )}
 
       <div className="fila-scroll" aria-labelledby="galeria-actividades">
-        {actividadesFiltradas.map((a) => (
-          <Link
-            key={a.id}
-            to={`/actividades/editar?actividad=${a.id}`}
-            className="actividad"
-            title={`Editar · ${a.template?.displayName ?? ''}`}
-          >
-            <span aria-hidden="true">{ICONOS_SKIN[a.template?.skin] ?? '🎮'}</span> {a.title}
-          </Link>
-        ))}
+        {actividadesFiltradas.map((a) => {
+          const abierta = seleccionada === a.id;
+          return (
+            <div key={a.id} className="actividad-caja">
+              <button
+                type="button"
+                className="actividad"
+                title={a.template?.displayName ?? a.title}
+                aria-expanded={abierta}
+                aria-controls={`actividad-opciones-${a.id}`}
+                onClick={() => setSeleccionada(abierta ? null : a.id)}
+              >
+                <span aria-hidden="true">{ICONOS_SKIN[a.template?.skin] ?? '🎮'}</span> {a.title}
+              </button>
+
+              {abierta && (
+                <div
+                  id={`actividad-opciones-${a.id}`}
+                  className="actividad-opciones"
+                  role="group"
+                  aria-label={`Opciones de ${a.title}`}
+                >
+                  <button
+                    type="button"
+                    className="boton"
+                    onClick={() => navigate(`/actividades/editar?actividad=${a.id}`)}
+                  >
+                    Editar
+                  </button>
+                  <button
+                    type="button"
+                    className="boton boton-sec"
+                    onClick={() => {
+                      setSeleccionada(null);
+                      setAsignando(a);
+                    }}
+                  >
+                    Asignar
+                  </button>
+                  <button
+                    type="button"
+                    className="boton-icono actividad-cerrar"
+                    aria-label={`Cerrar opciones de ${a.title}`}
+                    onClick={() => setSeleccionada(null)}
+                  >
+                    ✕
+                  </button>
+                </div>
+              )}
+            </div>
+          );
+        })}
       </div>
 
       <h2 id="galeria-material" className="seccion-titulo">
@@ -300,6 +347,14 @@ export default function Galeria() {
           )}
         </div>
       </dialog>
+
+      {asignando && (
+        <AsignarActividad
+          key={asignando.id}
+          actividad={asignando}
+          onCerrar={() => setAsignando(null)}
+        />
+      )}
     </div>
   );
 }

@@ -1,0 +1,195 @@
+/* ===== Asignar actividad (ventana) ===== */
+.asig-dialogo {
+  width: min(680px, 94vw);
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+.asig-cuerpo {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.asig-bloque {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  border: 0;
+}
+
+.asig-titulo {
+  margin: 0 0 0.75rem;
+  padding: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.asig-nota {
+  color: var(--suave);
+  font-weight: 400;
+}
+
+.asig-subtitulo {
+  margin: 0.75rem 0 0.4rem;
+  color: var(--suave);
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Destinos: tarjetas con un solo botón de radio activo */
+.asig-opciones {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0.6rem;
+}
+
+.asig-opcion {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.7rem 0.8rem;
+  border: 2px solid var(--borde);
+  border-radius: 12px;
+  background: var(--superficie);
+  cursor: pointer;
+}
+
+.asig-opcion:hover {
+  border-color: var(--primario);
+}
+
+.asig-opcion:focus-within {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+
+.asig-opcion.elegida {
+  border-color: var(--tinta);
+  background: var(--fondo-3);
+  box-shadow: inset 0 0 0 1px var(--tinta);
+}
+
+.asig-icono {
+  display: inline-flex;
+  width: 2.2rem;
+  height: 2.2rem;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  color: #fff;
+}
+
+.asig-texto {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.asig-texto strong {
+  overflow-wrap: anywhere;
+}
+
+.asig-texto small {
+  color: var(--suave);
+}
+
+/* Fecha y hora */
+.asig-fecha-hora {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.asig-fecha-hora .campo {
+  margin-bottom: 0;
+}
+
+/* Resumen visual */
+.asig-resumen {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.75rem;
+}
+
+.asig-tarjeta {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.9rem;
+  border: 1px solid var(--borde);
+  border-top: 6px solid var(--borde);
+  border-radius: 14px;
+  background: var(--superficie);
+}
+
+.asig-tarjeta.pendiente {
+  border-style: dashed;
+  border-top-style: dashed;
+  background: var(--fondo);
+}
+
+.asig-tarjeta.pendiente .asig-valor {
+  color: var(--suave);
+  font-weight: 400;
+}
+
+.asig-etiqueta {
+  color: var(--suave);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.asig-valor {
+  font-size: 1.05rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.asig-tarjeta small {
+  color: var(--suave);
+}
+
+.asig-chip {
+  align-self: flex-start;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: var(--fondo-2);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+/* Pie: ayuda + botón Publicar, siempre al final */
+.asig-pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--borde);
+}
+
+.asig-ayuda {
+  margin: 0;
+  color: var(--suave);
+}
+
+.asig-pie .boton {
+  min-width: 180px;
+  text-align: center;
+}
+
+.asig-pie .mensaje {
+  margin: 0;
+}
+
+@media (max-width: 560px) {
+  .asig-fecha-hora {
+    grid-template-columns: 1fr;
+  }
+}

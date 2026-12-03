@@ -40,37 +40,82 @@
   overflow-x: auto;
 }
 
-.galeria-pagina .actividad {
-  display: flex;
+.galeria-pagina .actividad-caja {
+  position: relative;
   height: 140px;
   flex: 0 0 190px;
-  align-items: flex-end;
-  padding: 1rem;
-  border-radius: 14px;
-  color: #fff;
-  font-size: 1.1rem;
-  font-weight: 700;
-  text-decoration: none;
 }
 
-.galeria-pagina .actividad:nth-child(5n + 1) {
+.galeria-pagina .actividad {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: flex-end;
+  padding: 1rem;
+  border: 0;
+  border-radius: 14px;
+  color: #fff;
+  font-family: inherit;
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.galeria-pagina .actividad:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 3px;
+}
+
+.galeria-pagina .actividad-caja:nth-child(5n + 1) .actividad {
   background: #1b7f8c;
 }
 
-.galeria-pagina .actividad:nth-child(5n + 2) {
+.galeria-pagina .actividad-caja:nth-child(5n + 2) .actividad {
   background: #6a4fb0;
 }
 
-.galeria-pagina .actividad:nth-child(5n + 3) {
+.galeria-pagina .actividad-caja:nth-child(5n + 3) .actividad {
   background: #2f7d3a;
 }
 
-.galeria-pagina .actividad:nth-child(5n + 4) {
+.galeria-pagina .actividad-caja:nth-child(5n + 4) .actividad {
   background: #b5651d;
 }
 
-.galeria-pagina .actividad:nth-child(5n + 5) {
+.galeria-pagina .actividad-caja:nth-child(5n + 5) .actividad {
   background: #a0345a;
+}
+
+/* Opciones "Editar" y "Asignar" sobrepuestas sobre la tarjeta */
+.galeria-pagina .actividad-opciones {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-radius: 14px;
+  background: rgb(20 35 50 / 82%);
+}
+
+.galeria-pagina .actividad-opciones .boton {
+  width: 100%;
+  text-align: center;
+}
+
+.galeria-pagina .actividad-opciones .boton-sec {
+  border-color: #fff;
+}
+
+.galeria-pagina .actividad-cerrar {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  width: 34px;
+  height: 34px;
+  font-size: 1rem;
 }
 
 .galeria-pagina .archivos {
