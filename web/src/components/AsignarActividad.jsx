@@ -20,6 +20,11 @@ const formatearFecha = (d) =>
 
 const formatearHora = (d) => d.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
 
+const textoAlumnos = (salon) => {
+  const n = salon._count?.members ?? 0;
+  return `${n} ${n === 1 ? 'alumno' : 'alumnos'}`;
+};
+
 const diasPara = (limite, ahora) => {
   const dias = Math.ceil((limite - ahora) / 86400000);
   return `${dias} ${dias === 1 ? 'día' : 'días'} para la entrega`;
@@ -66,8 +71,7 @@ export default function AsignarActividad({ actividad, onCerrar }) {
   const limite = fecha && hora ? new Date(`${fecha}T${hora}`) : null;
   const limiteValido = Boolean(limite) && limite > ahora;
   const listo = Boolean(elegido) && limiteValido && !publicada;
-  const avisoFecha =
-    limite && !limiteValido ? "Fecha invalida" : " ";
+  const avisoFecha = limite && !limiteValido ? 'La fecha y hora límite deben ser futuras.' : '';
 
   const colorDe = (salon) =>
     salon.type === 'GRUPO' ? colorDeSalon(salones, salon.id) : COLOR_INDIVIDUAL;
@@ -85,11 +89,13 @@ export default function AsignarActividad({ actividad, onCerrar }) {
       });
       setPublicada(true);
     } catch (err) {
-      // Mismo criterio que en el salón: si el servidor aún no tiene la ruta, la actividad sigue guardada
+      const estado = err.response?.status;
       setError(
-        err.response?.status === 404
-          ? 'La publicación en salones estará disponible pronto. La actividad sigue guardada en tu galería.'
-          : mensajeDeError(err, 'No se pudo publicar la actividad'),
+        estado === 409
+          ? `Esta actividad ya está publicada en ${elegido.name}.`
+          : estado === 404
+            ? 'No encontramos la actividad o el salón. Recarga la página e intenta de nuevo.'
+            : mensajeDeError(err, 'No se pudo publicar la actividad'),
       );
     } finally {
       setPublicando(false);
@@ -109,13 +115,13 @@ export default function AsignarActividad({ actividad, onCerrar }) {
           onChange={() => setDestino(salon.id)}
         />
         <span className="asig-icono" style={{ background: colorDe(salon) }} aria-hidden="true">
-          {salon.type == 'INDIVIDUAL' ? '👥' : '👥'}
+          {salon.type === 'INDIVIDUAL' ? '👤' : '👥'}
         </span>
         <span className="asig-texto">
           <strong>{salon.name}</strong>
           <small>
             {salon.type === 'GRUPO'
-              ? `${salon._count?.members ?? 0} alumnos`
+              ? textoAlumnos(salon)
               : 'Tutoría uno a uno'}
           </small>
         </span>
@@ -177,7 +183,7 @@ export default function AsignarActividad({ actividad, onCerrar }) {
         </fieldset>
 
         <fieldset className="asig-bloque">
-          <legend className="asig-titulo"> límite de entrega</legend>
+          <legend className="asig-titulo">Fecha límite de entrega</legend>
           <div className="asig-fecha-hora">
             <label className="campo">
               <span>Fecha</span>
@@ -207,27 +213,27 @@ export default function AsignarActividad({ actividad, onCerrar }) {
         </fieldset>
 
         <fieldset className="asig-bloque">
-          <legend className="asig-titulo"> Entrega</legend>
+          <legend className="asig-titulo">Resumen</legend>
           <div className="asig-resumen">
             <div className="asig-resumen-actividad">
               <span className="asig-icono" aria-hidden="true">
-                {ICONOS_SKIN[actividad.template.skin] ?? '❓'}
+                {ICONOS_SKIN[actividad.template?.skin] ?? '❓'}
               </span>
               <span className="asig-texto">
                 <strong>{actividad.title}</strong>
-                <small>{actividad.template.displayName}</small>
+                <small>{actividad.template?.displayName}</small>
               </span>
             </div>
             {elegido && (
               <div className="asig-resumen-salon">
                 <span className="asig-icono" style={{ background: colorDe(elegido) }} aria-hidden="true">
-                  {elegido.type == 'INDIVIDUAL' ? '👥' : '👥'}
+                  {elegido.type === 'INDIVIDUAL' ? '👤' : '👥'}
                 </span>
                 <span className="asig-texto">
                   <strong>{elegido.name}</strong>
                   <small>
                     {elegido.type === 'GRUPO'
-                      ? `${elegido._count?.members ?? 0} alumnos`
+                      ? textoAlumnos(elegido)
                       : 'Tutoría uno a uno'}
                   </small>
                 </span>
@@ -247,18 +253,12 @@ export default function AsignarActividad({ actividad, onCerrar }) {
               </div>
             )}
           </div>
-        </fieldset> 
+        </fieldset>
 
         <div className="asig-pie">
-          {publicada ? (
-            <p role="status" className="mensaje exito">
-              Actividad publicada en {elegido?.name}.
-            </p>
-          ) : (
-            <p role="status" className="mensaje">
-              
-            </p>
-          )}
+          <p role="status" className="mensaje exito">
+            {publicada && `Actividad publicada en ${elegido?.name}.`}
+          </p>
 
           {publicada ? (
             <button type="button" className="boton" onClick={() => dialogo.current?.close()}>

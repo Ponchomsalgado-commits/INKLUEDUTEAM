@@ -68,7 +68,10 @@ describe('ClassroomsService', () => {
     const r = await service.listMine('profe-1', Role.PROFESOR);
 
     expect(prisma.classroom.findMany).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { teacherId: 'profe-1' } }),
+      expect.objectContaining({
+        where: { teacherId: 'profe-1' },
+        include: { _count: { select: { members: true } } },
+      }),
     );
     expect(r).toEqual([{ id: 'salon-1' }]);
   });

@@ -9,6 +9,7 @@ import {
   publicarActividad,
 } from "../services/activityService";
 import SubirMaterial from "../components/SubirMaterial";
+import TableroSeguimiento from "../components/TableroSeguimiento";
 import { colorDeSalon } from "../components/shared/colorSalon";
 import { mensajeDeError } from "../components/shared/errorHandler";
 import "../styles/grupos.css";
@@ -54,6 +55,8 @@ export default function Clase() {
   const [resultado, setResultado] = useState("");
   // Si la actividad se creó pero falló la publicación, reintentar con lo mismo no la duplica
   const [creada, setCreada] = useState(null);
+  // Cambia con cada publicación para que el tablero vuelva a pedir los datos
+  const [publicaciones, setPublicaciones] = useState(0);
 
   useEffect(() => {
     let vigente = true;
@@ -81,6 +84,9 @@ export default function Clase() {
       vigente = false;
     };
   }, [id, actividadInicial]);
+
+  const ahora = new Date();
+  const hoy = `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, "0")}-${String(ahora.getDate()).padStart(2, "0")}`;
 
   const plantillaElegida = actividades.find((a) => a.id === seleccion) ?? null;
 
@@ -132,6 +138,10 @@ export default function Clase() {
       setError(`La actividad necesita una plantilla o material didáctico. ${REGLA}`);
       return;
     }
+    if (!fecha) {
+      setError("Elige la fecha de entrega.");
+      return;
+    }
     if (materiales.some((m) => m.estado === "subiendo")) {
       setError("Espera a que termine de subirse el material.");
       return;
@@ -173,7 +183,7 @@ export default function Clase() {
       await publicarActividad({
         activityId,
         classroomId: id,
-        dueDate: fecha ? new Date(`${fecha}T23:59:59`).toISOString() : undefined,
+        dueDate: new Date(`${fecha}T23:59:59`).toISOString(),
       });
       setResultado(`Actividad "${titulo}" publicada en el salón.`);
       setNombre("");
@@ -182,13 +192,14 @@ export default function Clase() {
       setInstrucciones("");
       setFecha("");
       setCreada(null);
+      setPublicaciones((n) => n + 1);
     } catch (err) {
       const estado = err.response?.status;
       if (paso === "publicar") {
         const guardada = " La actividad ya quedó guardada en tu galería.";
         setError(
-          estado === 404
-            ? `La publicación en salones estará disponible pronto.${guardada}`
+          estado === 409
+            ? "Esta actividad ya está publicada en este salón."
             : mensajeDeError(err, "No se pudo publicar la actividad") + guardada,
         );
       } else if (!plantillaElegida && estado === 400) {
@@ -291,7 +302,7 @@ export default function Clase() {
         aria-labelledby="clase-tab-notas"
         hidden={pestana !== "notas"}
       >
-        <p className="vacio">Aún no hay actividades publicadas ni calificaciones.</p>
+        <TableroSeguimiento key={`${id}-${publicaciones}`} classroomId={id} activo={pestana === "notas"} />
       </section>
 
       <section
@@ -373,15 +384,17 @@ export default function Clase() {
               aria-describedby="clase-instrucciones-nota"
             />
             <small id="clase-instrucciones-nota" className="gr-nota">
-              Aún no se envían al servidor: se activarán con la publicación en salones.
+              Por ahora no se guardan en el servidor.
             </small>
           </label>
 
           <label className="campo" htmlFor="clase-fecha">
-            <span>Fecha de entrega (opcional)</span>
+            <span>Fecha de entrega</span>
             <input
               id="clase-fecha"
               type="date"
+              min={hoy}
+              required
               value={fecha}
               onChange={(e) => setFecha(e.target.value)}
             />

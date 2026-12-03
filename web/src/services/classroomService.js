@@ -22,3 +22,16 @@ export async function obtenerMiembros(classroomId) {
   const response = await apiClient.get(`/classrooms/${classroomId}/members`);
   return response.data;
 }
+
+// GET /classrooms/:id/progress -> tablero de seguimiento del salón (solo el profesor dueño).
+// Respuesta: {
+//   classroomId,
+//   assignments: [{ id, activityId, title, dueDate }],            // ordenadas por fecha límite
+//   students:    [{ studentId, email,
+//                   assignments: [{ assignmentId, estado: "pendiente" | "completado" | "atrasado",
+//                                   score, total, submittedAt }] }]
+// }
+export async function obtenerProgresoSalon(classroomId) {
+  const response = await apiClient.get(`/classrooms/${classroomId}/progress`);
+  return response.data;
+}

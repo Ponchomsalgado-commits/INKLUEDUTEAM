@@ -1,0 +1,148 @@
+/* Tablero de seguimiento por salón (TableroSeguimiento.jsx) */
+.tb {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.tb-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+.tb-resumen {
+  flex: 1;
+  margin: 0;
+  color: var(--suave);
+}
+
+.tb-resumen strong {
+  color: var(--tinta);
+}
+
+.tb-filtro {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tb-aviso {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+/* La tabla se desplaza de lado en pantallas chicas; la columna de alumnos queda fija */
+.tb-scroll {
+  overflow-x: auto;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+}
+
+.tb-scroll:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
+}
+
+.tb-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.tb-tabla th,
+.tb-tabla td {
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid var(--borde);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.tb-tabla thead th {
+  min-width: 9rem;
+  background: var(--fondo-2);
+  vertical-align: bottom;
+}
+
+.tb-tabla thead small {
+  display: block;
+  color: var(--suave);
+  font-weight: 400;
+}
+
+.tb-titulo {
+  display: block;
+  margin-bottom: 0.15rem;
+}
+
+.tb-tabla tbody tr:last-child > * {
+  border-bottom: none;
+}
+
+.tb-alumno {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 14rem;
+  background: var(--superficie);
+}
+
+thead .tb-alumno {
+  background: var(--fondo-2);
+}
+
+tbody .tb-alumno {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 400;
+}
+
+.tb-correo {
+  overflow-wrap: anywhere;
+}
+
+.tb-celda {
+  white-space: nowrap;
+}
+
+/* El estado nunca depende solo del color: lleva icono y texto */
+.tb-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.tb-icono {
+  font-weight: 900;
+}
+
+.tb-completado {
+  color: var(--ok);
+}
+
+.tb-pendiente {
+  color: var(--medio);
+}
+
+.tb-atrasado {
+  color: var(--bajo);
+}
+
+.tb-nota {
+  margin-left: 0.5rem;
+  color: var(--suave);
+}
+
+.tb-scroll .vacio {
+  padding: 1rem;
+}

@@ -79,6 +79,7 @@ export class ClassroomsService {
     if (role === Role.PROFESOR) {
       return this.prisma.classroom.findMany({
         where: { teacherId: userId },
+        include: { _count: { select: { members: true } } },
         orderBy: { createdAt: 'desc' },
       });
     }
